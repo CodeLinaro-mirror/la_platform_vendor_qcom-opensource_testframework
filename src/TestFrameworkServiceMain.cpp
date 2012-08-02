@@ -30,12 +30,82 @@
 #define LOG_TAG "TestFrameworkServiceMain"
 
 #include <cutils/properties.h>
+#include <signal.h>
 #include "TestFrameworkService.h"
+#include "TestFramework.h"
 #include "TFSShell.h"
 
 static pthread_mutex_t mMutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t mCond = PTHREAD_COND_INITIALIZER;
 static pthread_t mThreadID;
+static volatile int recvedInterrupt = 0;
+
+class TFSCmdArgParser
+{
+public:
+    TFSCmdArgParser(int argc, char *argv[]);
+    ~TFSCmdArgParser();
+    const char *GetNext(int &len);
+
+private:
+    char **mArgv;
+    int mArgc;
+    int mArgLen;
+    int mArgIdx;
+    int mCmdBoundaryIdx;
+};
+
+TFSCmdArgParser::TFSCmdArgParser(int argc, char *argv[]) {
+    mArgv = argv;
+    mArgc = argc;
+    mArgIdx = 1;
+    mCmdBoundaryIdx = 0;
+    mArgLen = 0;
+}
+
+TFSCmdArgParser::~TFSCmdArgParser() {
+}
+
+const char *TFSCmdArgParser::GetNext(int &len) {
+    int j = 0;
+    int i = mArgIdx;
+    char *start = NULL;
+    len = 0;
+
+    do {
+        if (mArgIdx >= mArgc) {
+            start = NULL;
+            return start;
+        }
+
+        start = mArgv[i] + mCmdBoundaryIdx;
+
+        if (mArgv[i]) {
+            if (0 == mCmdBoundaryIdx)
+                mArgLen = strlen(mArgv[i]);
+            for(j=mCmdBoundaryIdx; j < mArgLen; j++) {
+                if ((mArgv[i][j] == ';') || (mArgv[i][j] == '@')) {
+                    len = j - mCmdBoundaryIdx;
+                    mCmdBoundaryIdx = j+1;
+                    mArgv[i][j] = '\0';
+                    break;
+                }
+            }
+        }
+
+        if (j >= mCmdBoundaryIdx) {
+            len = j - mCmdBoundaryIdx;
+            mCmdBoundaryIdx = 0;
+            mArgIdx++;
+        }
+    }while(0 == len);
+    return start;
+}
+
+static void ExitService(int sig) {
+    TFSShell::TFSTtyPrint("Caught signal...\n");
+    recvedInterrupt = 1;
+}
 
 void *TFSSync(void *s) {
     ITestFrameworkService *service;
@@ -54,8 +124,10 @@ void *TFSSync(void *s) {
     pthread_mutex_unlock(&mMutex);
 
     while(true) {
-        if (!service->TFSUpdate())
+        if (!service->TFSUpdate() || recvedInterrupt) {
+            TFSShell::TFSTtyPrint("Exit..\n");
             break;
+        }
         /*sleep 500ms*/
         usleep(500000);
     }
@@ -81,21 +153,59 @@ ITestFrameworkService *SpinService() {
     return service;
 }
 
-int main(int argc, char **argv)
+int main(int argc, char *argv[])
 {
     TFSShell sh;
     ITestFrameworkService *service = NULL;
+    const char *buf = NULL;
+    int len = 0;
 
-    service = SpinService();
-    sh.MainLoop(service);
+    //catch the signals
+    signal(SIGINT, ExitService);
+    signal(SIGQUIT, ExitService);
 
-    pthread_mutex_destroy(&mMutex);
-    pthread_cond_destroy(&mCond);
+    TFSCmdArgParser argparser = TFSCmdArgParser(argc, argv);
+    buf = argparser.GetNext(len);
+    if(buf && len>0 && strstr(buf, ".tf")) {
+        ITestFrameworkService *service = NULL;
+        service = TestFrameworkService::RunTestFrameworkService();
+        service->TFSInit();
+        service->TFSUpdate();
+        TFSShell::TFSTtyPrint("Executing Script...\n");
+        sh.MainLoop(service, (char *)buf);
+        service->StopTestFrameworkService();
+    }
+    else if(buf) {
+        ITestFrameworkService *service = NULL;
+        service = TestFrameworkService::RunTestFrameworkService();
+        service->TFSInit();
+        service->TFSUpdate();
+        if (len > 0)
+            sh.RunCmd((char *)buf, len);
+        buf = argparser.GetNext(len);
+        while(buf) {
+            if (len > 0)
+                sh.RunCmd((char *)buf, len);
+            buf = argparser.GetNext(len);
+        }
+        service->StopTestFrameworkService();
+    }
+    else {
+        service = SpinService();
+        TFSShell::TFSTtyPrint("Interactive mode...");
+        sh.MainLoop(service);
 
-    void *dummy;
-    pthread_join(mThreadID, &dummy);
-    status_t err = (status_t) dummy;
+        service->StopTestFrameworkService();
+
+        pthread_mutex_destroy(&mMutex);
+        pthread_cond_destroy(&mCond);
+
+        void *dummy;
+        pthread_join(mThreadID, &dummy);
+        status_t err = (status_t) dummy;
+    }
 
     return 0;
 }
+
 

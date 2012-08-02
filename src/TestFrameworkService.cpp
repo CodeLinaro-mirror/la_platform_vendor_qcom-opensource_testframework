@@ -64,13 +64,21 @@ const android::String16& ITestFrameworkService::getInterfaceDescriptor() const {
 
 ITestFrameworkService *TestFrameworkService::RunTestFrameworkService() {
     TestFrameworkService *service =  new TestFrameworkService();
+#ifdef TF_FEATURE_USE_BINDER
     defaultServiceManager()->addService(ITestFrameworkService::descriptor, service);
     ProcessState::self()->startThreadPool();
+#endif
     return (ITestFrameworkService *)service;
 }
 
+void TestFrameworkService::StopTestFrameworkService() {
+    //stub for now
+    return;
+}
+
+
 TestFrameworkService::TestFrameworkService() {
-    LOGD("TestFrameworkService created");
+    TF_LOGD("TestFrameworkService created");
     mNextConnId = 1;
     pthread_mutex_init(&mMutex, 0);
     TfInit();
@@ -78,7 +86,7 @@ TestFrameworkService::TestFrameworkService() {
 
 TestFrameworkService::~TestFrameworkService() {
     pthread_mutex_destroy(&mMutex);
-    LOGD("TestFrameworkService destroyed");
+    TF_LOGD("TestFrameworkService destroyed");
 }
 
 status_t TestFrameworkService::onTransact(uint32_t code,
@@ -86,6 +94,7 @@ status_t TestFrameworkService::onTransact(uint32_t code,
                                           android::Parcel *reply,
                                           uint32_t flags) {
     status_t ret = android::NO_ERROR;
+#ifdef TF_FEATURE_USE_BINDER
     int evType = 0;
     int status = 0;
 
@@ -147,6 +156,7 @@ status_t TestFrameworkService::onTransact(uint32_t code,
         }
         break;
     }
+#endif
 
     return ret;
 }
@@ -167,7 +177,7 @@ int TestFrameworkService::TFSInit() {
         }
     }
     else {
-      LOGE("TFS: mount debugfs failed, errno=%d", errno);
+      TF_LOGE("TFS: mount debugfs failed, errno=%d", errno);
     }
 
     if(ret < 0) {
@@ -182,7 +192,7 @@ int TestFrameworkService::TFSInit() {
                "write /sys/kernel/debug/tracing/tracing_on 0");
     }
     //testframework init, open tracer, marker, etc.
-    LOGD("tfhash: TFSInit");
+    TF_LOGD("tfhash: TFSInit");
     ret = TfInit();
 
     property_set("debug.tf.servicerunning", "1");

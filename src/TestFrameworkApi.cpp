@@ -116,7 +116,9 @@ int TestFrameworkClient::tf_turnon()
     int ret = 0;
 
     if (TfIsServiceRunning()) {
+        #ifdef TF_FEATURE_USE_BINDER
         BpTestFramework::Connect(mTfDispacther);
+        #endif
         if (mTfDispacther != 0) {
             mTfDispacther->DispatchTurnOn(TF_TESTFRAMEWORK);
         }
@@ -267,10 +269,13 @@ int TestFrameworkClient::tf_logging_status() {
 
     //probe frequency set to 1, so lets not probe
     //any params whatever set initially they will be used
-    if (mProbeFreq <= 1) {
+    //let it update only initially..
+    if (mProbeFreq == 1) {
+        mProbeFreq--;
+    }
+    else if (mProbeFreq <= 0) {
         return mLogType;
     }
-
     time_now = ns2ms(systemTime());
     timeout = (time_now - tfTs >= mProbeFreq);
 
@@ -278,8 +283,9 @@ int TestFrameworkClient::tf_logging_status() {
     //everytime, one in few milliseconds fetch data from tf service
     if (timeout) {
         if (TfIsServiceRunning()) {
+            #ifdef TF_FEATURE_USE_BINDER
             BpTestFramework::Connect(mTfDispacther);
-
+            #endif
             if (mTfDispacther != 0) {
                 mTfDispacther->DispatchGetInfo(mLogType, mEventType,
                                               mOpenInterval, mClosedInterval);

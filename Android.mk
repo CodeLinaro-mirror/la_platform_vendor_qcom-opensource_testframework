@@ -9,17 +9,23 @@ LOCAL_SRC_FILES := \
         src/TestFrameworkApi.cpp \
         src/TestFrameworkCommon.cpp \
         src/TestFrameworkHash.cpp \
-        src/TestFramework.cpp \
         src/TestFrameworkService.cpp
 
 LOCAL_CFLAGS := -DCUSTOM_EVENTS_TESTFRAMEWORK
 
 LOCAL_C_INCLUDES := $(TOP)/vendor/qcom/opensource/testframework
 
-LOCAL_SHARED_LIBRARIES += \
-        libutils \
-        libcutils \
-        libbinder
+LOCAL_SHARED_LIBRARIES += libutils libcutils
+
+ifeq ($(TF_FEATURE_USES_BINDER),true)
+LOCAL_CFLAGS += -DTF_FEATURE_USE_BINDER
+LOCAL_SRC_FILES += src/TestFramework.cpp
+LOCAL_SHARED_LIBRARIES += libbinder
+endif
+
+ifeq ($(call is-android-codename,JELLY_BEAN),true)
+LOCAL_CFLAGS += -DJB
+endif
 
 LOCAL_MODULE_TAGS := optional
 LOCAL_MODULE:= libtestframework
@@ -34,9 +40,19 @@ LOCAL_SRC_FILES:= \
 
 LOCAL_C_INCLUDES := vendor/qcom/opensource/testframework
 
-LOCAL_SHARED_LIBRARIES := libtestframework libcutils libutils libbinder
+LOCAL_SHARED_LIBRARIES := libtestframework libcutils libutils
 
 LOCAL_CFLAGS := -DCUSTOM_EVENTS_TESTFRAMEWORK
+
+ifeq ($(TF_FEATURE_USES_BINDER),true)
+LOCAL_CFLAGS += -DTF_FEATURE_USE_BINDER
+LOCAL_SHARED_LIBRARIES += libbinder
+endif
+
+ifeq ($(call is-android-codename,JELLY_BEAN),true)
+LOCAL_CFLAGS += -DJB
+endif
+
 LOCAL_MODULE_TAGS := optional
 LOCAL_MODULE:= testframeworkservice
 

@@ -35,7 +35,8 @@ public:
     TFSShell();
     ~TFSShell();
 
-    int MainLoop(ITestFrameworkService *service);
+    int MainLoop(ITestFrameworkService *service, char *script = NULL);
+    int RunCmd(char *buf, int arglen);
     static int TFSTtyPrint(const char *buf, int len = 0);
 
 private:
@@ -49,8 +50,11 @@ private:
     static const int MAX_PATHLEN = 1024;
     static const int MAX_BUFLEN = 8192;
 
+    bool mQuit;
+
     char *mPath;
     char *mBuf;
+    char *mCmds;
     ITestFrameworkService *mService;
 };
 

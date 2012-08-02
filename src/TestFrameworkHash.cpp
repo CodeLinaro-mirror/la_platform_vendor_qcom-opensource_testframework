@@ -24,6 +24,7 @@
 #include <stdlib.h>
 #include <utils/Log.h>
 #include "TestFrameworkHash.h"
+#include "TestFramework.h"
 
 /* table load factor, i.e. how full can it get before we resize */
 //#define LOAD_NUMER  3       // 75%
@@ -208,7 +209,7 @@ void* TfHashTable::TfHashTableLookup(void* item, int len, bool doAdd)
             {
                 if (!resizeHash(tableSize * 2)) {
                     /* don't really have a way to indicate failure */
-                    LOGE("TF hash resize failure\n");
+                    TF_LOGE("TF hash resize failure\n");
                 }
             }
 

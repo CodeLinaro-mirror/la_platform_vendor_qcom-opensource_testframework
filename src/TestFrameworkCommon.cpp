@@ -58,7 +58,7 @@
 #define STR(x) _STR(x)
 
 TestFrameworkCommon::TestFrameworkCommon() {
-    LOGD("TestFrameworkCommon created");
+    TF_LOGD("TestFrameworkCommon created");
     mTfInitDone = false;
     mTfTracerFd = -1;
     mTfMarkerFd = -1;
@@ -111,9 +111,6 @@ int TestFrameworkCommon::TfWrite(int evType, const char *evArg) {
         return -1;
     }
 
-    iov[0].iov_base = (void *) evArg;
-    iov[0].iov_len = strlen(evArg)+1;
-
     switch(evType)
     {
         case TF_EVENT_START:
@@ -138,12 +135,15 @@ int TestFrameworkCommon::TfWrite(int evType, const char *evArg) {
             evid[0] = '\0';
     }
 
-    num = 2;
-    iov[1].iov_base = (void *) evid;
-    iov[1].iov_len = strlen(evid)+1;
+    num = 1;
+    //iov[0].iov_base = (void *) evArg;
+    //iov[0].iov_len = strlen(evArg)+1;
+    //iov[1].iov_base = (void *) evid;
+    //iov[1].iov_len = strlen(evid)+1;
 
     if (evArg) {
-        ret = writev(mTfMarkerFd, iov, num);
+        ret = ::write(mTfMarkerFd, evArg, strlen(evArg));
+        //ret = writev(mTfMarkerFd, iov, num);
     }
 
     return ret;
@@ -191,10 +191,10 @@ void TestFrameworkCommon::TfEnable() {
     if (mTfTracerFd >= 0) {
         lseek(mTfTracerFd, 0, SEEK_SET);
         write(mTfTracerFd, "1", 1);
-        LOGD("TfEnable");
+        TF_LOGD("TfEnable");
     }
     else {
-      LOGE("tf_turnon: could not open trace file");
+      TF_LOGE("tf_turnon: could not open trace file");
     }
 }
 
@@ -202,10 +202,10 @@ void TestFrameworkCommon::TfDisable() {
     if (mTfTracerFd >= 0) {
         lseek(mTfTracerFd, 0, SEEK_SET);
         write(mTfTracerFd, "0", 1);
-        LOGD("TfDisable");
+        TF_LOGD("TfDisable");
     }
     else {
-        LOGE("tf_turnoff: could not open trace file");
+        TF_LOGE("tf_turnoff: could not open trace file");
     }
 }
 
@@ -216,6 +216,11 @@ void TestFrameworkCommon::TfUpdate(int logtype, int updatetype) {
         if (logtype < 0) {
             mLogType = TfGetPropertyLogType();
         }
+    }
+
+    int pf = TfGetPropertyProbeFreq();
+    if ((1 != pf) || (0 != mProbeFreq)) {
+        mProbeFreq = pf;
     }
 
     if (updatetype != SYNC && mTurnOnByApi) {
@@ -437,7 +442,7 @@ int TestFrameworkCommon::TfOpenMarker() {
         strlcat(path, "/tracing/trace_marker", sizeof(path));
         errno = 0;
         mTfMarkerFd = open(path, O_WRONLY);
-        LOGV("tf_marker opened=%d", mTfMarkerFd);
+        TF_LOGD("tf_marker opened=%d", mTfMarkerFd);
     }
 
     return mTfMarkerFd;
@@ -455,7 +460,7 @@ int TestFrameworkCommon::TfOpenTracer() {
         strlcat(path, "/tracing/tracing_on", sizeof(path));
         errno = 0;
         mTfTracerFd = open(path, O_RDWR);
-        LOGV("tf_tracer opened=%d", mTfTracerFd);
+        TF_LOGD("tf_tracer opened=%d", mTfTracerFd);
     }
 
     return mTfTracerFd;

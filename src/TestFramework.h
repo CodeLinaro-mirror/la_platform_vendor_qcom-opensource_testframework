@@ -44,6 +44,14 @@
 
 using namespace android;
 
+#ifdef JB
+#define TF_LOGE(...) ALOGE(__VA_ARGS__)
+#define TF_LOGD(...) ALOGD(__VA_ARGS__)
+#else
+#define TF_LOGE(...) LOGE(__VA_ARGS__)
+#define TF_LOGD(...) LOGD(__VA_ARGS__)
+#endif
+
 enum {
     TF_WRITE_BUF = 1,
     TF_WRITE_FMT_MSG = 2,

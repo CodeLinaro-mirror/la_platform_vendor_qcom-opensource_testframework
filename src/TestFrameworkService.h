@@ -45,24 +45,34 @@ using namespace android;
 #define TRACING_BASE "/sys/kernel/debug/tracing/"
 #define NODE_STR(x) TRACING_BASE#x
 
-class ITestFrameworkService: public IInterface
+class ITestFrameworkService
+                           #ifdef TF_FEATURE_USE_BINDER
+                           : public IInterface
+                           #endif
 {
 public:
     DECLARE_META_INTERFACE(TestFrameworkService)
 
     virtual int TFSInit() = 0;
     virtual bool TFSUpdate(int updatetype = SYNC) = 0;
+    virtual void StopTestFrameworkService() = 0;
 };
 
 class BnTestFrameworkService : public BnInterface<ITestFrameworkService>
 {
 };
 
-class TestFrameworkService : public BnTestFrameworkService,
+class TestFrameworkService :
+                             #ifdef TF_FEATURE_USE_BINDER
+                             public BnTestFrameworkService,
+                             #else
+                             public ITestFrameworkService,
+                             #endif
                              public TestFrameworkCommon
 {
 public:
     static ITestFrameworkService *RunTestFrameworkService();
+    void StopTestFrameworkService();
     TestFrameworkService();
     virtual ~TestFrameworkService();
 
