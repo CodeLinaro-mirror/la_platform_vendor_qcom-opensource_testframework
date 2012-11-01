@@ -28,12 +28,15 @@ LOCAL_CFLAGS += -DJB
 endif
 
 LOCAL_MODULE_TAGS := optional
-LOCAL_MODULE:= libtestframework
+LOCAL_MODULE_OWNER := qcom
+LOCAL_MODULE := libtestframework
 include $(BUILD_SHARED_LIBRARY)
 
 #testframework servcice
 include $(CLEAR_VARS)
 
+LOCAL_PRELINK_MODULE := false
+LOCAL_MODULE_PATH := $(TARGET_OUT_EXECUTABLES)
 LOCAL_SRC_FILES:= \
         src/TestFrameworkServiceMain.cpp \
 	src/TFSShell.cpp
@@ -53,8 +56,9 @@ ifeq ($(call is-android-codename,JELLY_BEAN),true)
 LOCAL_CFLAGS += -DJB
 endif
 
-LOCAL_MODULE_TAGS := optional
-LOCAL_MODULE:= testframeworkservice
+LOCAL_MODULE_OWNER := qcom
+LOCAL_MODULE_TAGS := optional debug
+LOCAL_MODULE := testframeworkservice
 
 include $(BUILD_EXECUTABLE)
 
