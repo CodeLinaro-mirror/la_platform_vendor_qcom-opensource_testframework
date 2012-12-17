@@ -1,6 +1,10 @@
 LOCAL_PATH:= $(call my-dir)
 include $(CLEAR_VARS)
 
+LOCAL_COPY_HEADERS_TO := testframework
+LOCAL_COPY_HEADERS := inc/testframework.h
+include $(BUILD_COPY_HEADERS)
+
 ifdef TARGET_USES_TESTFRAMEWORK
 #testframework lib
 LOCAL_PRELINK_MODULE := false
