@@ -71,6 +71,8 @@ extern "C" {
 #endif
 #define ATRACE_ENABLED() isTagEnabled(ATRACE_TAG)
 
+#define ATRACE_BEGIN traceBegin
+#define ATRACE_END traceEnd
 
 void traceBegin(uint64_t tag, const char* name);
 void traceEnd(uint64_t tag);
