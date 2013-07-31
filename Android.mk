@@ -1,30 +1,35 @@
 LOCAL_PATH:= $(call my-dir)
 include $(CLEAR_VARS)
 
+#copy include file to /system/include
 LOCAL_COPY_HEADERS_TO := testframework
 LOCAL_COPY_HEADERS := inc/testframework.h
+LOCAL_COPY_HEADERS += inc/systracer.h
 include $(BUILD_COPY_HEADERS)
 
-ifdef TARGET_USES_TESTFRAMEWORK
 #testframework lib
+include $(CLEAR_VARS)
 LOCAL_PRELINK_MODULE := false
 LOCAL_MODULE_PATH := $(TARGET_OUT_SHARED_LIBRARIES)
-LOCAL_SRC_FILES := \
+LOCAL_SRC_FILES := src/Systracer.cpp
+
+LOCAL_SHARED_LIBRARIES := libutils libcutils
+
+ifdef TARGET_USES_TESTFRAMEWORK
+LOCAL_CFLAGS := -DCUSTOM_EVENTS_TESTFRAMEWORK
+LOCAL_C_INCLUDES := $(TOP)/vendor/qcom/opensource/testframework
+LOCAL_C_INCLUDES += $(TOP)/frameworks/native/include
+LOCAL_SRC_FILES += \
         src/TestFrameworkApi.cpp \
         src/TestFrameworkCommon.cpp \
         src/TestFrameworkHash.cpp \
         src/TestFrameworkService.cpp
 
-LOCAL_CFLAGS := -DCUSTOM_EVENTS_TESTFRAMEWORK
-
-LOCAL_C_INCLUDES := $(TOP)/vendor/qcom/opensource/testframework
-
-LOCAL_SHARED_LIBRARIES += libutils libcutils
-
 ifeq ($(TF_FEATURE_USES_BINDER),true)
 LOCAL_CFLAGS += -DTF_FEATURE_USE_BINDER
 LOCAL_SRC_FILES += src/TestFramework.cpp
 LOCAL_SHARED_LIBRARIES += libbinder
+endif
 endif
 
 ifeq ($(call is-android-codename,JELLY_BEAN),true)
@@ -37,6 +42,7 @@ LOCAL_MODULE := libtestframework
 include $(BUILD_SHARED_LIBRARY)
 
 #testframework servcice
+ifdef TARGET_USES_TESTFRAMEWORK
 include $(CLEAR_VARS)
 
 LOCAL_PRELINK_MODULE := false
