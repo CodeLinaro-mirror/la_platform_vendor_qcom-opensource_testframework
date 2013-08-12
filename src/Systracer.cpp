@@ -30,23 +30,43 @@
 #include <utils/Trace.h>
 #include "../inc/systracer.h"
 
+/*Note: Google came up with c interface for tracer in mr2, can be used
+ *      directly instead of below interface
+ */
+
 void traceBegin(uint64_t tag, const char* name) {
+  #if JB_MR2
+  atrace_begin(tag, name);
+  #else
   android::Tracer::traceBegin(tag, name);
+  #endif
   return;
 }
 
 void traceEnd(uint64_t tag) {
+  #if JB_MR2
+  atrace_end(tag);
+  #else
   android::Tracer::traceEnd(tag);
+  #endif
   return;
 }
 
 void traceCounter(uint64_t tag, const char* name, int32_t value) {
+  #if JB_MR2
+  atrace_int(tag, name, value);
+  #else
   android::Tracer::traceCounter(tag, name, value);
+  #endif
   return;
 }
 
 int isTagEnabled(uint64_t tag) {
+  #if JB_MR2
+  return atrace_is_tag_enabled(tag);
+  #else
   return android::Tracer::isTagEnabled(tag);
+  #endif
 }
 
 
