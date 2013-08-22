@@ -34,7 +34,14 @@
 extern "C" {
 #endif
 
+/*Note: Google came up with c interface for tracer in mr2, can be used
+ *      directly instead of below interface, keeping for compatability
+ *      with older code
+ */
+
+
 // These tags must be kept in sync with frameworks/native/include/utils/Trace.h.
+#ifndef ATRACE_TAG_NEVER
 #define ATRACE_TAG_NEVER            0       // The "never" tag is never enabled.
 #define ATRACE_TAG_ALWAYS           (1<<0)  // The "always" tag is always enabled.
 #define ATRACE_TAG_GRAPHICS         (1<<1)
@@ -48,6 +55,7 @@ extern "C" {
 #define ATRACE_TAG_VIDEO            (1<<9)
 #define ATRACE_TAG_CAMERA           (1<<10)
 #define ATRACE_TAG_LAST             ATRACE_TAG_CAMERA
+#endif
 
 //not implemented
 #ifdef ATRACE_CALL
@@ -71,7 +79,9 @@ extern "C" {
 #endif
 #define ATRACE_ENABLED() isTagEnabled(ATRACE_TAG)
 
+#undef ATRACE_BEGIN
 #define ATRACE_BEGIN traceBegin
+#undef ATRACE_END
 #define ATRACE_END traceEnd
 
 void traceBegin(uint64_t tag, const char* name);
