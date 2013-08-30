@@ -64,12 +64,12 @@ enum {
 
 #define TF_WRITE_IF(cond, buf) \
     ( (CONDITION(cond)) \
-    ? TF_WRITE(buf) \
+    ? (void) TF_WRITE(buf) \
     : (void)0 )
 
 #define TF_PRINT_IF(cond, eventtype, eventgrp, eventid, ...)  \
           ( (CONDITION(cond)) \
-           ? TF_PRINT(eventtype, eventgrp, eventid, __VA_ARGS__) \
+           ? (void) TF_PRINT(eventtype, eventgrp, eventid, __VA_ARGS__) \
            : (void)0 )
 #define TF_TURNON() tf_turnon()
 #define TF_TURNOFF() tf_turnoff()
