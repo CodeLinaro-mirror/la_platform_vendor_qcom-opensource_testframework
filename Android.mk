@@ -17,6 +17,12 @@ LOCAL_SHARED_LIBRARIES := libutils libcutils
 
 ifdef TARGET_USES_TESTFRAMEWORK
 LOCAL_CFLAGS := -DCUSTOM_EVENTS_TESTFRAMEWORK
+
+ifeq ($(call is-platform-sdk-version-at-least,18),true)
+# JB MR2 or later
+LOCAL_CFLAGS += -DJB_MR2=1
+endif
+
 LOCAL_C_INCLUDES := $(TOP)/vendor/qcom/opensource/testframework
 LOCAL_C_INCLUDES += $(TOP)/frameworks/native/include
 LOCAL_SRC_FILES += \
