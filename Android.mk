@@ -32,7 +32,7 @@ LOCAL_SHARED_LIBRARIES += libbinder
 endif
 endif
 
-ifeq ($(call is-android-codename,JELLY_BEAN),true)
+ifneq (,$(filter 16 17 18,$(PLATFORM_SDK_VERSION)))
 LOCAL_CFLAGS += -DJB
 endif
 
@@ -62,7 +62,7 @@ LOCAL_CFLAGS += -DTF_FEATURE_USE_BINDER
 LOCAL_SHARED_LIBRARIES += libbinder
 endif
 
-ifeq ($(call is-android-codename,JELLY_BEAN),true)
+ifneq (,$(filter 16 17 18,$(PLATFORM_SDK_VERSION)))
 LOCAL_CFLAGS += -DJB
 endif
 
